@@ -4,6 +4,8 @@
 #include "../include/diff.h"
 #include "../include/optimize.h"
 #include "../include/macloren.h"
+#include "../include/math_dump.h"
+#include "../include/math_prikoli.h"
 
 int main () {
     tree_t tree = {};
@@ -30,11 +32,9 @@ int main () {
 
     if (x_index >= 0) {
         node_t* diff_root = diff (tree.root, x_index);
-        node_t* diff_root_2 = diff (tree.root, x_index);
-        diff_root_2 = optimize (diff_root_2);
+        diff_root = optimize (diff_root);
 
         tree_t diff_tree = NEW_TREE (diff_root);
-        tree_t diff_tree_2 = NEW_TREE (diff_root_2);
 
         memcpy (diff_tree.variables, tree.variables, sizeof (tree.variables));
 
@@ -42,15 +42,12 @@ int main () {
 
         dump_tree (&diff_tree, "data/diff_tree.dot");
         dump_tex (&diff_tree, "data/diff_tree.tex");
-        memcpy (diff_tree_2.variables, tree.variables, sizeof (tree.variables));
-        dump_tex (&diff_tree_2, "data/diff_tree_2.tex");
 
         printf ("diff root value = %lg\n", eval_tree (diff_tree.root, &tree));
 
-        dump_macloren_tex (tree.root, &tree, x_index, 5, "data/macloren.tex");
+        dump_full_report (tree.root, &tree, x_index, 7, "data/macloren_full.tex");
 
         tree_free (diff_tree.root);
-        tree_free (diff_tree_2.root);
     }
 
     tree_free (tree.root);

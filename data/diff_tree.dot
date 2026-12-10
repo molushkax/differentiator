@@ -1,11 +1,35 @@
 digraph Tree {
     node [shape=box, fontsize=12];
     graph [overlap=false, splines=true];
-    n0 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n0 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n0 -> n1 
-    n1 [shape=triangle, label="{type: OP | val: cos}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n1 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
     n1 -> n2 
-    n2 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
-    n0 -> n3 
-    n3 [shape=rect, label="{type: VALUE | val: 1}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n2 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n2 -> n3 
+    n3 [shape=triangle, label="{type: OP | val: ^}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n3 -> n4 
+    n4 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n3 -> n5 
+    n5 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n2 -> n6 
+    n6 [shape=triangle, label="{type: OP | val: +}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n6 -> n7 
+    n7 [shape=triangle, label="{type: OP | val: ln}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n7 -> n8 
+    n8 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n6 -> n9 
+    n9 [shape=triangle, label="{type: OP | val: *}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n9 -> n10 
+    n10 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n9 -> n11 
+    n11 [shape=triangle, label="{type: OP | val: /}", color="#3c84a7", style=filled, fillcolor= "#81b5ed"];
+    n11 -> n12 
+    n12 [shape=rect, label="{type: VALUE | val: 1}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n11 -> n13 
+    n13 [shape=circle, label="{type: VAR | val: x}", color="#3c84a7", style=filled, fillcolor= "#ed81bc"];
+    n1 -> n14 
+    n14 [shape=rect, label="{type: VALUE | val: 2}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
+    n0 -> n15 
+    n15 [shape=rect, label="{type: VALUE | val: 4}", color="#3c84a7", style=filled, fillcolor= "#36efc1"];
 }

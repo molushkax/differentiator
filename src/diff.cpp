@@ -1,7 +1,8 @@
 #include "../include/structs_dsl.h"
 #include "../include/bin_tree.h"
-#include "../include/diff.h"
 #include "../include/optimize.h"
+#include "../include/math_dump.h"
+#include "../include/diff.h"
 
 node_t* diff (const node_t* node, int var_index) {
     assert (node != NULL);
@@ -24,22 +25,29 @@ node_t* diff (const node_t* node, int var_index) {
                                          ADD (MUL (DR (node), LN (CL (node))),
                                               MUL (CR (node), DIV (DL (node), CL (node)))));
                 case OP_SIN:  return MUL (COS (CL (node)), DL (node));
-                case OP_COS:  return MUL (MUL (N (-1), SIN (CL (node))), DL (node));
-                case OP_TAN:  return DIV (DL (node), POW (COS (CL (node)), N (2)));
-                case OP_CTAN: return DIV (MUL (N (-1), DL (node)), POW (SIN (CL (node)), N (2)));
+                case OP_COS:  return MUL (MUL (N (-1), SIN (CL (node))),
+                                          DL (node));
+                case OP_TAN:  return DIV (DL (node),
+                                          POW (COS (CL (node)), N (2)));
+                case OP_CTAN: return DIV (MUL (N (-1), DL (node)),
+                                          POW (SIN (CL (node)), N (2)));
                 case OP_LN:   return DIV (DL (node), CL (node));
-                case OP_LG:   return DIV (DL (node), MUL (CL (node), N (log (10))));
+                case OP_LG:   return DIV (DL (node),
+                                          MUL (CL (node), N (log (10))));
                 case OP_LOG:  return diff (DIV (CR (node), CL (node)), var_index);
                 case OP_ARCSIN: return DIV (DL (node),
                                             POW (SUB (N (1), POW (CL (node), N(2))), N(0.5)));
                 case OP_ARCCOS: return MUL (N (-1),
                                             DIV (DL (node),
-                                                 POW (SUB (N (1), POW (CL (node), N(2))), N(0.5))));
+                                                 POW (SUB (N (1),
+                                                           POW (CL (node), N(2))), N(0.5))));
                 case OP_ARCTG:  return DIV (DL (node),
-                                            ADD (N (1), POW (CL (node), N (2)))); //TODO упрощалка с арктангенс от тангенса x это просто х и остальные тож
+                                            ADD (N (1),
+                                                 POW (CL (node), N (2)))); //TODO упрощалка с арктангенс от тангенса x это просто х и остальные тож
                 case OP_ARCCTG: return MUL (N (-1),
                                             DIV (DL (node),
-                                                 ADD (N (1), POW (CL (node), N (2)))));
+                                                 ADD (N (1),
+                                                      POW (CL (node), N (2)))));
                 case OP_SH:  return MUL (DL (node), CH (CL (node)));
                 case OP_CH:  return MUL (DL (node), SH (CL (node)));
                 case OP_TH:  return DIV (DL (node), POW (CH (CL (node)), N (2)));
@@ -99,9 +107,7 @@ node_t* make_unary (op_t op, node_t* arg) {
     }
 
     n->type = NODE_OPERATION;
-    printf ("type: %d\n", n->type);
     n->value.op = op;
-    printf ("value.op: %d\n", n->value.op);
     n->left = arg;
     n->right = NULL;
 

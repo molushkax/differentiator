@@ -1,6 +1,7 @@
 #include "../include/structs_dsl.h"
 #include "../include/bin_tree.h"
 #include "../include/diff.h"
+#include "../include/math_dump.h"
 #include "../include/optimize.h"
 
 node_t* optimize_const (node_t* node, int* n) {
@@ -148,7 +149,7 @@ node_t* optimize_4 (node_t* node, int* n) { // optimize: 0 + x = x
     if (NL) NL = optimize_4 (NL, n);
     if (NR) NR = optimize_4 (NR, n);
 
-    if (NT == NODE_OPERATION && NV.op == OP_ADD) {
+    if (NT == NODE_OPERATION && (NV.op == OP_ADD || NV.op == OP_SUB)) {
 
         if (NRT == NODE_VALUE && NRV.number == 0 && NRL == NULL && NRR == NULL) {
             node_t* new_root = copy_node (NL);
@@ -191,6 +192,42 @@ node_t* optimize_5 (node_t* node, int* n) { // optimize: x ^ 1 = x
     return node;
 }
 
+node_t* optimize_6 (node_t* node, int* n) { // optimize: + - 1 = - 1
+    assert (node != NULL);
+    assert (n != NULL);
+
+    if (NL) NL = optimize_6 (NL, n);
+    if (NR) NR = optimize_6 (NR, n);
+
+    if (NT != NODE_OPERATION || NV.op != OP_ADD) return node;
+
+    if (NRT == NODE_OPERATION && NRV.op == OP_MUL) {
+        if (NRL && NRL->type == NODE_VALUE && NRL->value.number == -1 &&
+            NRL->left == NULL && NRL->right == NULL) {
+            node_t* plusminus = copy_node (NRR);
+            tree_free (NR);
+            NR = plusminus;
+            if (plusminus) plusminus->parent = node;
+            NV.op = OP_SUB;
+            (*n)++;
+            return node;
+        }
+
+        if (NRR && NRR->type == NODE_VALUE && NRR->value.number == -1 &&
+            NRR->left == NULL && NRR->right == NULL) {
+            node_t* plusminus = copy_node (NRL);
+            tree_free (NR);
+            NR = plusminus;
+            if (plusminus) plusminus->parent = node;
+            NV.op = OP_SUB;
+            (*n)++;
+            return node;
+        }
+    }
+
+    return node;
+}
+
 node_t* optimize (node_t* diff_root) {
     assert (diff_root != NULL);
 
@@ -204,7 +241,7 @@ node_t* optimize (node_t* diff_root) {
         diff_root = optimize_3 (diff_root, &n);
         diff_root = optimize_4 (diff_root, &n);
         diff_root = optimize_5 (diff_root, &n);
-        printf ("hello %d\n", n);
+        diff_root = optimize_6 (diff_root, &n);
     }
 
     return diff_root;

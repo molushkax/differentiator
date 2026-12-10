@@ -2,6 +2,7 @@
 #include "../include/bin_tree.h"
 #include "../include/diff.h"
 #include "../include/optimize.h"
+#include "../include/math_dump.h"
 #include "../include/macloren.h"
 
 node_t* substitute_variable (const node_t* node, int var_index, double value) {
@@ -78,8 +79,11 @@ void dump_macloren_tex (const node_t* f, const tree_t* tree, int var_index, int 
     const char* var = tree->variables[var_index].name;
 
     fprintf (out, "\\documentclass{article}\n");
-    fprintf (out, "usepackage{amsmath}\n");
-    fprintf (out, "\\begin{document}\n\\[\n");
+    fprintf (out, "\\usepackage{amsmath}\n");
+    fprintf (out, "\\begin{document}\n");
+    fprintf (out, "let's practice counting Maclaurin rows\n");
+    fprintf (out, "first tsk: look at the row and say, what function is the raw written here\n");
+    fprintf (out, "\\[\n");
     fprintf (out, "f(%s) \\approx ", var);
 
     node_t* cur = copy_node (f);
