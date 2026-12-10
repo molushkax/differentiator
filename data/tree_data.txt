@@ -1,1 +1,1 @@
-(log ( 2 )( ^ ( x )( x )))
+ln(sin(x)+cos(x))

@@ -35,51 +35,39 @@
 Итак, перед нами функция
 
 \[
-\log_{2}\left(x^{x}\right)
+\ln\left(\sin\left(x\right) + \cos\left(x\right)\right)
 \]
-Эх, пора брать производную...
-
 
 \subsection*{Шаг 2.}
 
-В силу очевидных соображений,
+Как и следовало ожидать,
 
 \[
-\frac{x^{x} \cdot (1 \cdot \ln\left(x\right) + x \cdot (\frac{1}{x})) \cdot 2 - x^{x} \cdot 0}{2 \cdot 2}
+\frac{\cos\left(x\right) \cdot 1 + -1 \cdot \sin\left(x\right) \cdot 1}{\sin\left(x\right) + \cos\left(x\right)}
 \]
 
 \subsection*{Шаг 3.}
 
-\begin{center}\textit{Опуская несущественные детали, перейдём сразу к результату.}\end{center}
+После приведения подобных слагаемых имеем
 
+\[
+\frac{\cos\left(x\right) + -1 \cdot \sin\left(x\right)}{\sin\left(x\right) + \cos\left(x\right)}
+\]
 
 \subsection*{Шаг 4.}
 
-\begin{center}\textit{Опуская несущественные детали, перейдём сразу к результату.}\end{center}
+Сгруппировав слагаемые надлежащим образом
 
+\[
+\frac{\cos\left(x\right) - \sin\left(x\right)}{\sin\left(x\right) + \cos\left(x\right)}
+\]
 
 \subsection*{Шаг 5.}
-
-Раскрывая неопределённости по правилу Лопиталя (мысленно)
-
-\[
-\frac{x^{x} \cdot (\ln\left(x\right) + x \cdot (\frac{1}{x})) \cdot 2 - 0}{4}
-\]
-
-\subsection*{Шаг 6.}
-
-Пренебрегая величинами второго порядка малости
-
-\[
-\frac{x^{x} \cdot (\ln\left(x\right) + x \cdot (\frac{1}{x})) \cdot 2}{4}
-\]
-
-\subsection*{Шаг 7.}
 
 Окончательно получаем
 
 \[
-\frac{x^{x} \cdot (\ln\left(x\right) + x \cdot (\frac{1}{x})) \cdot 2}{4}
+\frac{\cos\left(x\right) - \sin\left(x\right)}{\sin\left(x\right) + \cos\left(x\right)}
 \]
 \section{Разложение в ряд Маклорена}
 
@@ -89,7 +77,7 @@
 Ограничиваясь первыми 7 членами, получаем
 
 \[
-f(x) \approx 4.94066e-323 + \frac{nan}{1!}x + \frac{nan}{2!}x^{2} + \frac{nan}{3!}x^{3} + \frac{nan}{4!}x^{4} + \frac{nan}{5!}x^{5} + \frac{nan}{6!}x^{6}
+f(x) \approx \frac{1}{1!}x + \frac{-2}{2!}x^{2} + \frac{4}{3!}x^{3} + \frac{-16}{4!}x^{4} + \frac{80}{5!}x^{5} + \frac{-512}{6!}x^{6}
 \]
 \section{Упражнения для самостоятельного решения}
 

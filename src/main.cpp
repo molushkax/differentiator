@@ -31,7 +31,7 @@ int main () {
     }
 
     if (x_index >= 0) {
-        node_t* diff_root = diff (tree.root, x_index);
+        /*node_t* diff_root = diff (tree.root, x_index, &stage);
         diff_root = optimize (diff_root);
 
         tree_t diff_tree = NEW_TREE (diff_root);
@@ -43,11 +43,11 @@ int main () {
         dump_tree (&diff_tree, "data/diff_tree.dot");
         dump_tex (&diff_tree, "data/diff_tree.tex");
 
-        printf ("diff root value = %lg\n", eval_tree (diff_tree.root, &tree));
+        printf ("diff root value = %lg\n", eval_tree (diff_tree.root, &tree));*/
 
         dump_full_report (tree.root, &tree, x_index, 7, "data/macloren_full.tex");
 
-        tree_free (diff_tree.root);
+        //tree_free (diff_tree.root);
     }
 
     tree_free (tree.root);

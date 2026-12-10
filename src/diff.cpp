@@ -2,6 +2,7 @@
 #include "../include/bin_tree.h"
 #include "../include/optimize.h"
 #include "../include/math_dump.h"
+#include "../include/math_prikoli.h"
 #include "../include/diff.h"
 
 node_t* diff (const node_t* node, int var_index) {
@@ -128,7 +129,7 @@ node_t* copy_node (const node_t* node) {
 
     n->left = copy_node (node->left);
     n->right = copy_node (node->right);
-    if (n->left) n->left->parent = n;
+    if (n->left)  n->left->parent  = n;
     if (n->right) n->right->parent = n;
 
     return n;

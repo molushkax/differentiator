@@ -9,7 +9,7 @@ const char* unary_tex_name (op_t op);
 void dump_tex (const tree_t* tree, const char* filename);
 int op_arity  (op_t op);
 const char* random_phrases (const char** arr, size_t n);
-void dump_tex_stage (node_t* node, FILE* out, const tree_t* tree,
+void dump_tex_stage (const node_t* node, FILE* out, const tree_t* tree,
                     int stage, const char* phrase, int skip);
 void dump_title_page (FILE* out, const node_t* root, const tree_t* tree);
 void dump_theory (FILE* out);

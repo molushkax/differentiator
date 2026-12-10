@@ -186,7 +186,7 @@ const char* random_phrases (const char** arr, size_t n) {
     return arr[rand() %n];
 }
 
-void dump_tex_stage (node_t* node, FILE* out, const tree_t* tree, int stage, const char* phrase, int skip) {
+void dump_tex_stage (const node_t* node, FILE* out, const tree_t* tree, int stage, const char* phrase, int skip) {
     assert (out != NULL);
     assert ( tree != NULL);
 
@@ -334,8 +334,6 @@ void dump_full_report(const node_t* f, const tree_t* tree, int var_index,
     node_t* cur = copy_node(f);
     node_t* d = diff(cur, var_index);
     tree_free(cur);
-
-    fprintf(out, "Эх, пора брать производную...\n\n");
 
     dump_tex_stage(d, out, tree, stage++,
                    random_phrases (diff_phrases, N_DIFF_PHRASES),
