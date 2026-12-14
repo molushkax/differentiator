@@ -101,12 +101,12 @@ void dump_macloren_tex (const node_t* f, const tree_t* tree, int var_index, int 
             printed++;
 
             if (k == 0) {
-                tex_node (val, out, tree, 0, 0);
+                tex_node (val, out, tree, 0, 0, NULL, 0);
             }
 
             else {
                 fprintf (out, "\\frac{");
-                tex_node (val, out, tree, 0, 0);
+                tex_node (val, out, tree, 0, 0, NULL, 0);
                 fprintf (out, "}{%d!}", k);
                 if (k == 1) fprintf (out, "%s", var);
                 else        fprintf (out, "%s^{%d}", var, k);

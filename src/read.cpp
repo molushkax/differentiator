@@ -3,6 +3,19 @@
 #include "../include/read.h"
 #include "../include/diff.h"
 
+/*
+Grammar ::= E '$'
+Expression ::= T { ('+' | '-') T }+
+Term ::= P { ('*' | '/') P }*
+Power ::= U [ '^' U ]*
+Unary ::= '-' U | A
+Atom ::= '(' E ')' | N | V | FUNC '(' E ')' | F '!'
+Func ::= sin|cos|tg|ctg|ln|lg|arcsin|arccos|arctg|arcctg|sh|ch|th|cth
+Variable ::= ( letter | "_" ) { letter | digit | "_" }+ ;
+letter ::= ('A'-'Z' 'a'-'z')
+digit ::= ('0'-'9')*
+*/
+
 node_t* read_data_from_file (FILE* in, tree_t* tree) {
     assert (in != NULL);
     assert (tree != NULL);
@@ -60,6 +73,42 @@ void syntax_error (parser_t* ps) {
     abort ();
 }
 
+node_t* try_get_grammar (parser_t* ps) {
+    assert (ps != NULL);
+    assert (ps->s != NULL);
+
+    node_t* root = try_get_expression (ps);
+    skip_spaces (ps);
+    if (ps->s[ps->p] != '\0' && ps->s[ps->p] != '$') syntax_error (ps);
+    return root;
+}
+
+node_t* try_get_expression (parser_t* ps) {
+    assert (ps != NULL);
+    assert (ps->s != NULL);
+
+    node_t* val = try_get_term (ps);
+    while (peek (ps) == '+' || peek (ps) == '-') {
+        int op = get (ps);
+        node_t* val2 = try_get_term (ps);
+        val = make_op (op == '+' ? OP_ADD : OP_SUB, val, val2);
+    }
+    return val;
+}
+
+node_t* try_get_term (parser_t* ps) {
+    assert (ps != NULL);
+    assert (ps->s != NULL);
+
+    node_t* val = try_get_unary (ps);
+    while (peek (ps) == '*' || peek (ps) == '/') {
+        int op = get (ps);
+        node_t* val2 = try_get_unary (ps);
+        val = make_op (op == '*' ? OP_MUL : OP_DIV, val, val2);
+    }
+    return val;
+}
+
 int try_get_func_name (parser_t* ps) {
     assert (ps != NULL);
     assert (ps->s != NULL);
@@ -107,42 +156,6 @@ int try_get_var_index (parser_t* ps) {
     ps->tree->variables[ps->tree->var_count].name[15] = '\0';
     ps->tree->variables[ps->tree->var_count].value = 0;
     return (int)(ps->tree->var_count++);
-}
-
-node_t* try_get_grammar (parser_t* ps) {
-    assert (ps != NULL);
-    assert (ps->s != NULL);
-
-    node_t* root = try_get_expression (ps);
-    skip_spaces (ps);
-    if (ps->s[ps->p] != '\0' && ps->s[ps->p] != '$') syntax_error (ps);
-    return root;
-}
-
-node_t* try_get_expression (parser_t* ps) {
-    assert (ps != NULL);
-    assert (ps->s != NULL);
-
-    node_t* val = try_get_term (ps);
-    while (peek (ps) == '+' || peek (ps) == '-') {
-        int op = get (ps);
-        node_t* val2 = try_get_term (ps);
-        val = make_op (op == '+' ? OP_ADD : OP_SUB, val, val2);
-    }
-    return val;
-}
-
-node_t* try_get_term (parser_t* ps) {
-    assert (ps != NULL);
-    assert (ps->s != NULL);
-
-    node_t* val = try_get_unary (ps);
-    while (peek (ps) == '*' || peek (ps) == '/') {
-        int op = get (ps);
-        node_t* val2 = try_get_unary (ps);
-        val = make_op (op == '*' ? OP_MUL : OP_DIV, val, val2);
-    }
-    return val;
 }
 
 node_t* try_get_unary (parser_t* ps) {

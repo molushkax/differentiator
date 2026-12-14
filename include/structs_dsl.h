@@ -38,6 +38,7 @@ struct node_t {
     struct node_t* parent;
     struct node_t* left;
     struct node_t* right;
+    int is_derivative;
 };
 
 struct variable_t {

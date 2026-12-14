@@ -21,7 +21,7 @@ void dump_tex (const tree_t* tree, const char* filename) {
     fprintf (out, "\\begin{document}\n");
     fprintf (out, "\\[\n");
 
-    tex_node (tree->root, out, tree, 0, 0);
+    tex_node (tree->root, out, tree, 0, 0, NULL, 0);
 
     fprintf (out, "\n\\]\n");
     fprintf (out, "\\end{document}\n");
@@ -56,7 +56,42 @@ int op_precedence (op_t op) {
     }
 }
 
-void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_prec, int is_right) {
+void tex_node (const node_t* node, FILE* out, const tree_t* tree,
+               int parent_prec, int is_right, const node_t* mark, int hide_prime) {
+    assert (out != NULL);
+    assert (tree != NULL);
+
+    if (node == NULL) return;
+
+    if (node == mark) {
+        fprintf (out, "\\left(");
+        tex_node_body (node, out, tree, 0, 0, NULL, 1);
+        fprintf (out, "\\right)'");
+        return;
+    }
+
+    tex_node_body (node, out, tree, parent_prec, is_right, mark, hide_prime);
+}
+
+void tex_node_body (const node_t* node, FILE* out, const tree_t* tree,
+                    int parent_prec, int is_right, const node_t* mark, int hide_prime) {
+    assert (out != NULL);
+    assert (tree != NULL);
+
+    if (node == NULL) return;
+
+    if (node->is_derivative && !hide_prime) {
+        fprintf (out, "\\left(");
+        tex_node_body_inner (node, out, tree, 0, 0, mark, 1);
+        fprintf (out, "\\right)'");
+        return;
+    }
+
+    tex_node_body_inner (node, out, tree, 0, 0, mark, hide_prime);
+}
+
+void tex_node_body_inner (const node_t* node, FILE* out, const tree_t* tree,
+                          int parent_prec, int is_right, const node_t* mark, int hide_prime) {
     assert (out != NULL);
     assert (tree != NULL);
 
@@ -75,9 +110,10 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
     op_t op = node->value.op;
 
     const char* un = unary_tex_name (op);
+
     if (un != NULL) {
         fprintf (out, "%s\\left(", un);
-        tex_node (node->left, out, tree, 0, 0);
+        tex_node (node->left, out, tree, 0, 0, mark, 0);
         fprintf (out, "\\right)");
         return;
     }
@@ -89,11 +125,11 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
 
         else {
             fprintf (out, "\\log_{");
-            tex_node (NL, out, tree, 0, 0);
+            tex_node (NL, out, tree, 0, 0, mark, 0);
             fprintf (out, "}\\left(");
         }
 
-        tex_node (NR, out, tree, 0, 0);
+        tex_node (NR, out, tree, 0, 0, mark, 0);
         fprintf (out, "\\right)");
         return;
     }
@@ -108,23 +144,25 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
 
     if (op == OP_DIV) {
         fprintf (out, "\\frac{");
-        tex_node (node->left, out, tree, 0, 0);
+        tex_node (node->left, out, tree, 0, 0, mark, 0);
         fprintf (out, "}{");
-        tex_node (node->right, out, tree, 0 ,0);
+        tex_node (node->right, out, tree, 0 ,0, mark, 0);
         fprintf (out, "}");
         if (parens) fprintf (out, ")");
+
         return;
     }
 
     if (op == OP_FACT) {
-        tex_node (node->left, out, tree, 5, 0);
+        tex_node (node->left, out, tree, 5, 0, mark, 0);
         fprintf (out, "!");
         if (parens) fprintf (out, ")");
+
         return;
     }
 
     else {
-        tex_node (node->left, out, tree, my_prec, 0);
+        tex_node (node->left, out, tree, my_prec, 0, mark, 0);
 
         const char* sym = "";
         switch (op) {
@@ -137,12 +175,13 @@ void tex_node (const node_t* node, FILE* out, const tree_t* tree, int parent_pre
 
         fprintf (out, "%s", sym);
 
-        tex_node (node->right, out, tree, my_prec, 1);
+        tex_node (node->right, out, tree, my_prec, 1, mark, 0);
 
         if (op == OP_POW) fprintf (out, "}");
     }
 
     if (parens) fprintf (out, ")");
+    return;
 }
 
 const char* unary_tex_name (op_t op) {
@@ -186,9 +225,10 @@ const char* random_phrases (const char** arr, size_t n) {
     return arr[rand() %n];
 }
 
-void dump_tex_stage (const node_t* node, FILE* out, const tree_t* tree, int stage, const char* phrase, int skip) {
+void dump_tex_stage (const node_t* target, const node_t* target_diff,
+                     FILE* out, const tree_t* tree, int stage, const char* phrase, int skip) {
     assert (out != NULL);
-    assert ( tree != NULL);
+    assert (tree != NULL);
 
     fprintf (out, "\n\\subsection*{Шаг %d.}\n\n", stage);
 
@@ -198,10 +238,21 @@ void dump_tex_stage (const node_t* node, FILE* out, const tree_t* tree, int stag
         return;
     }
 
-    if (phrase != NULL) fprintf (out, "%s\n\n", phrase);
+    if (phrase != NULL) fprintf (out, "\\par\\noindent %s:\n\n", phrase);
+
+    if (target_diff == NULL) return;
+
+    const char* var = tree->variables[0].name;
 
     fprintf (out, "\\[\n");
-    tex_node (node, out, tree, 0, 0);
+
+    if (target != NULL) {
+        fprintf (out, "\\left(");
+        tex_node (target, out, tree, 0, 0, NULL, 1);
+        fprintf (out, "\\right)'_{%s} = ", var);
+    }
+
+    tex_node (target_diff, out, tree, 0, 0, NULL, 0);
     fprintf (out, "\n\\]\n");
 }
 
@@ -286,10 +337,10 @@ void dump_macloren_body (FILE* out, const node_t* f, const tree_t* tree, int var
             printed++;
 
             if (k == 0) {
-                tex_node(val, out, tree, 0, 0);
+                tex_node(val, out, tree, 0, 0, NULL, 0);
             } else {
                 fprintf(out, "\\frac{");
-                tex_node(val, out, tree, 0, 0);
+                tex_node(val, out, tree, 0, 0, NULL, 0);
                 fprintf(out, "}{%d!}", k);
                 if (k == 1) fprintf(out, "%s", var);
                 else        fprintf(out, "%s^{%d}", var, k);
@@ -328,76 +379,67 @@ void dump_full_report(const node_t* f, const tree_t* tree, int var_index,
 
     int stage = 1;
 
-    dump_tex_stage((node_t*)f, out, tree, stage++,
+    dump_tex_stage(NULL, (node_t*)f, out, tree, stage++,
                    "Итак, перед нами функция", 0);
 
     node_t* cur = copy_node(f);
-    node_t* d = diff(cur, var_index);
-    tree_free(cur);
+    if (cur) cur->is_derivative = 1;
 
-    dump_tex_stage(d, out, tree, stage++,
-                   random_phrases (diff_phrases, N_DIFF_PHRASES),
-                   0);
+    fprintf(out, "Погнали поэтапно брать производную)\n\n");
+
+    int step_done = 0;
+    int diff_num = 0;
+    int steps = 0;
+
+    do {
+        const node_t* target = NULL;
+        node_t* next = diff_step (cur, var_index, &step_done, &target);
+
+        if (!step_done) {
+            tree_free (next);
+            break;
+        }
+
+        node_t* target_diff = target ? apply_diff_rule (target, var_index) : NULL;
+
+        const node_t* before = cur;
+        cur = next;
+        diff_num++;
+
+        int skip_diff_stage = (diff_num > 2) && ((rand() % 100) < 30);
+        dump_tex_stage (target, target_diff, out, tree, stage++,
+                        skip_diff_stage ? NULL : random_phrases (diff_phrases, N_DIFF_PHRASES),
+                        skip_diff_stage);
+
+        tree_free (target_diff);
+        tree_free ((node_t*)before);
+    } while (step_done && ++steps < 200);
+
+    dump_tex_stage (NULL, cur, out, tree, stage++,
+                    "Собираем все вместе и волшебным образом получем", 0);
 
     int n = 0;
     int skip_next = 0;
 
-    cur = d;
     cur = optimize_const(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
     cur = optimize_2(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
     cur = optimize_3(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
     cur = optimize_4(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
     cur = optimize_5(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
     cur = optimize_6(cur, &n);
-    if (n > 0) {
-        skip_next = (rand() % 100) < 30;
-        dump_tex_stage(cur, out, tree, stage++,
-                       skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
-                       skip_next);
-        n = 0;
-    }
+    dump_or_skip_stage (&skip_next, &stage, cur, out, tree, &n);
 
-    dump_tex_stage(cur, out, tree, stage++,
+    dump_tex_stage(NULL, cur, out, tree, stage++,
                    "Окончательно получаем", 0);
 
     tree_free(cur);
@@ -419,3 +461,19 @@ void dump_full_report(const node_t* f, const tree_t* tree, int var_index,
     fclose(out);
 }
 
+void dump_or_skip_stage (int* skip_next, int* stage, node_t* cur, FILE* out, const tree_t* tree, int* n) {
+    assert (skip_next != NULL);
+    assert (stage != NULL);
+    assert (cur   != NULL);
+    assert (out   != NULL);
+    assert (tree  != NULL);
+    assert (n != NULL);
+
+    if (*n > 0) {
+        *skip_next = (rand() % 100) < 30;
+        dump_tex_stage(NULL, cur, out, tree, (*stage)++,
+                    *skip_next ? NULL : random_phrases (opt_phrases, N_OPT_PHRASES),
+                    *skip_next);
+        *n = 0;
+    }
+}
