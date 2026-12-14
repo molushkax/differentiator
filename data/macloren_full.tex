@@ -42,7 +42,7 @@
 
 \subsection*{Шаг 2.}
 
-\par\noindent Руководствуясь здравым смыслом и таблицей производных:
+\par\noindent Наиэлементарнейшей проверкой устанавливаем, что:
 
 \[
 \left(\ln\left(x + 1\right) \cdot \sin\left(2 \cdot x + 3\right)\right)'_{x} = \left(\ln\left(x + 1\right)\right)' \cdot \sin\left(2 \cdot x + 3\right) + \ln\left(x + 1\right) \cdot \left(\sin\left(2 \cdot x + 3\right)\right)'
@@ -58,12 +58,15 @@
 
 \subsection*{Шаг 4.}
 
-\begin{center}\textit{Здесь мы пропускаем несколько рутинных шагов, не представляющих идейной ценности.}\end{center}
+\par\noindent Не теряя общности рассуждений, заключаем, что:
 
+\[
+\left(x + 1\right)'_{x} = 1 + 0
+\]
 
 \subsection*{Шаг 5.}
 
-\par\noindent Оставляем в качестве дз проверку того, что:
+\par\noindent После несложных преобразований:
 
 \[
 \left(2 \cdot x\right)'_{x} = 0 \cdot x + 2 \cdot 1
@@ -79,7 +82,7 @@
 
 \subsection*{Шаг 7.}
 
-\par\noindent Сгруппировав слагаемые надлежащим образом:
+\par\noindent Сократив на не такие необходимые множители, получаем:
 
 \[
 \frac{1}{x + 1} \cdot \sin\left(2 \cdot x + 3\right) + \ln\left(x + 1\right) \cdot \cos\left(2 \cdot x + 3\right) \cdot 0 \cdot x + 2 + 0
@@ -87,13 +90,19 @@
 
 \subsection*{Шаг 8.}
 
-\begin{center}\textit{Промежуточные выкладки опущены ввиду их очевидности.}\end{center}
+\par\noindent Раскрывая неопределённости по правилу Лопиталя (мысленно):
 
+\[
+\frac{1}{x + 1} \cdot \sin\left(2 \cdot x + 3\right) + \ln\left(x + 1\right) \cdot \cos\left(2 \cdot x + 3\right) \cdot 0 + 2 + 0
+\]
 
 \subsection*{Шаг 9.}
 
-\begin{center}\textit{Опуская несущественные детали, перейдём сразу к результату.}\end{center}
+\par\noindent Пренебрегая величинами второго порядка малости:
 
+\[
+\frac{1}{x + 1} \cdot \sin\left(2 \cdot x + 3\right) + \ln\left(x + 1\right) \cdot \cos\left(2 \cdot x + 3\right) \cdot 2
+\]
 
 \subsection*{Шаг 10.}
 

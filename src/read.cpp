@@ -4,16 +4,18 @@
 #include "../include/diff.h"
 
 /*
-Grammar ::= E '$'
-Expression ::= T { ('+' | '-') T }+
-Term ::= P { ('*' | '/') P }*
-Power ::= U [ '^' U ]*
-Unary ::= '-' U | A
-Atom ::= '(' E ')' | N | V | FUNC '(' E ')' | F '!'
-Func ::= sin|cos|tg|ctg|ln|lg|arcsin|arccos|arctg|arcctg|sh|ch|th|cth
-Variable ::= ( letter | "_" ) { letter | digit | "_" }+ ;
-letter ::= ('A'-'Z' 'a'-'z')
-digit ::= ('0'-'9')*
+Grammar    ::= Expression '$'? EOF ;
+Expression ::= Term ( ( '+' | '-' ) Term )* ;
+Term       ::= Unary ( ( '*' | '/' ) Unary )* ;
+Unary      ::= '-' Unary | '+' Unary | Power ;
+Power      ::= Atom ( '^' Unary )? ;
+Atom       ::= Primary ( '!' )* ;
+Primary    ::= '(' Expression ')' | Number | Func '(' Expression ')' | 'log' '(' Expression ',' Expression ')' | Variable ;
+Func       ::= 'sin' | 'cos' | 'tg' | 'ctg' | 'ln' | 'lg' | 'arcsin' | 'arccos' | 'arctg' | 'arcctg' | 'sh' | 'ch' | 'th' | 'cth' ;
+Variable   ::= ( Letter | '_' ) ( Letter | Digit | '_' )* ;
+Number     ::= Digit+ ( '.' Digit+ )? ;
+Letter     ::= ('A'-'Z''a'-'z') ;
+Digit      ::= ('0'-'9')+ ;
 */
 
 node_t* read_data_from_file (FILE* in, tree_t* tree) {
@@ -199,7 +201,7 @@ node_t* try_get_atom (parser_t* ps) {
         result = try_get_expression (ps);
         if (get (ps) != ')') syntax_error (ps);
     }
-    else if (isdigit (c) || c == '.') {
+    else if (isdigit (c)) {
         result = try_get_number (ps);
     }
     else if (isalpha (c) || c == '_') {
